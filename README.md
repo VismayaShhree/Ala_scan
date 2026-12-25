@@ -1,15 +1,28 @@
 # Ala_scan
 
-A Jupyter notebook that draws an alanine-scan figure for a peptide.
+Draws an alanine-scan figure for a peptide, in your web browser or in a Jupyter notebook.
 
-Type in a peptide sequence and the notebook swaps each residue for alanine, one position at a time. Every variant is drawn as a row of circles coloured by amino acid class, with each row labelled by its substitution (for example D8A). The figure is saved as a 600 dpi TIFF, ready for a paper.
+Type in a peptide sequence and the tool swaps each residue for alanine, one position at a time. Every variant is drawn as a row of circles coloured by amino acid class, with each row labelled by its substitution (for example D8A). The figure is saved as a 600 dpi TIFF, ready for a paper.
+
+**[Open the tool](https://vismayashhree.github.io/Ala_scan/ala_scan.html)** (nothing to install)
 
 ![Example alanine-scan figure](ala_scan.png)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VismayaShhree/Ala_scan/blob/main/Alanin_sca.ipynb)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23483270.svg)](https://doi.org/10.5281/zenodo.23483270)
 
-## Run it in your browser
+## Use the web tool
+
+1. Open **[the Alanine Scan tool](https://vismayashhree.github.io/Ala_scan/ala_scan.html)**.
+2. **Sequence:** type your peptide in one-letter codes, e.g. `VQAAQAGDTKPIEV`.
+3. **Peptide name:** e.g. `PN3`. This becomes the title and file name.
+4. **Don't swap:** residues to leave as they are. The default is `G, I`. Clear the box to scan every residue.
+5. **Original row label:** `WT` by default. You can type `Native` instead.
+6. Click **Save TIFF** or **Save PNG**. The figure is saved at 600 dpi.
+
+The figure is made on your own computer, and your sequence is not sent anywhere. To use the tool offline, download `ala_scan.html` from this page and double-click it. Use a recent version of Chrome, Edge, Firefox or Safari.
+
+## Run the notebook in Google Colab
 
 Click the **Open in Colab** badge above. You only need a Google account.
 
@@ -17,7 +30,7 @@ Click the **Open in Colab** badge above. You only need a Google account.
 2. Choose **Runtime → Run all**.
 3. The last cell downloads the figure to your computer.
 
-## Settings
+## Notebook settings
 
 All settings are in the first code cell.
 
@@ -43,7 +56,7 @@ Glycine and isoleucine are skipped by default because swapping them to alanine u
 | Anionic | D, E | Red |
 | Cationic | R, H, K | Green |
 
-## Run it on your computer
+## Run the notebook on your computer
 
 You need Python 3.10 or newer.
 
@@ -54,67 +67,9 @@ pip install -r requirements.txt
 jupyter notebook Alanin_sca.ipynb
 ```
 
-## Desktop app (optional)
-
-`ala_scan_app.py` does the same thing in a small window with buttons, no coding needed. You only set it up once.
-
-### Step 1. Install Python (once)
-
-1. Go to [python.org/downloads](https://www.python.org/downloads/) and download the latest Python 3.
-2. Run the installer.
-   - **Windows:** tick **"Add python.exe to PATH"** on the first screen, then click Install.
-   - **Mac:** click through the installer with the default options.
-
-### Step 2. Download this project (once)
-
-1. At the top of this page, click the green **Code** button → **Download ZIP**.
-2. Unzip it. You get a folder called `Ala_scan-main`.
-
-### Step 3. Open a terminal in that folder
-
-- **Mac:** open the **Terminal** app. Type `cd ` (with a space), drag the `Ala_scan-main` folder into the Terminal window, and press Enter.
-- **Windows:** open the `Ala_scan-main` folder, click the address bar at the top, type `cmd`, and press Enter.
-
-### Step 4. Install the required packages (once)
-
-Copy this line into the terminal and press Enter:
-
-| Mac | Windows |
-|---|---|
-| `pip3 install -r requirements.txt` | `pip install -r requirements.txt` |
-
-### Step 5. Start the app
-
-| Mac | Windows |
-|---|---|
-| `python3 ala_scan_app.py` | `python ala_scan_app.py` |
-
-A window opens.
-
-### Step 6. Make your figure
-
-1. **Sequence:** type your peptide in one-letter codes, e.g. `VQAAQAGDTKPIEV`.
-2. **Peptide name:** e.g. `PN3`. This becomes the title and file name.
-3. **Don't swap:** residues to leave as they are. Default is `G, I`. Clear the box to scan every residue.
-4. **Original row label:** `WT` by default. You can type `Native` instead.
-5. Click **Make figure** to see a preview.
-6. Click **Save figure**, choose where to save, and pick TIFF or PNG. The image is saved at 600 dpi.
-
-**Next time** you only need Steps 3 and 5.
-
-### If something goes wrong
-
-| Message | Fix |
-|---|---|
-| `python: command not found` (Mac) | Use `python3` instead of `python` |
-| `'python' is not recognized` (Windows) | Reinstall Python and tick "Add python.exe to PATH" |
-| `No module named 'matplotlib'` or `'PIL'` | Run Step 4 again |
-| `No module named 'tkinter'` | Install Python from python.org (some other installs leave this part out) |
-| `No such file or directory` | You're not in the project folder. Repeat Step 3 |
-
 ## Citation
 
-If you use this notebook, please cite the archived code:
+If you use this tool or notebook, please cite the archived code:
 
 > Lokesh, Dhanashree (2026). Ala_scan: alanine-scan visualisation notebook. Zenodo. https://doi.org/10.5281/zenodo.23483270
 

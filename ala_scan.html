@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alanine Scan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2f8;color:#1f1d2b;font:15px/1.4 Helvetica,Arial,sans-serif}
+header{background:#6a4bc4;color:#fff;padding:16px 24px}h1{font-size:22px;margin:0}
+main{display:flex;gap:20px;padding:20px;align-items:flex-start;flex-wrap:wrap}
+section{background:#fff;border:1px solid #dcd8e8;padding:20px}
+.form{width:350px}.fig{flex:1;min-width:320px;min-height:420px;display:flex;align-items:center;justify-content:center}
+label{font-weight:bold;display:block;margin:12px 0 4px}label:first-child{margin-top:0}
+input[type=text]{width:100%;font-size:16px;padding:9px 10px;border:1px solid #c9c3da;background:#fff;color:#1f1d2b}
+input:focus,button:focus-visible{outline:2px solid #6a4bc4;outline-offset:1px}
+small{color:#6b6782;display:block;margin-top:3px}.check{font-weight:normal;margin-top:16px}
+button{font:bold 14px Helvetica,Arial,sans-serif;padding:10px 16px;border:1px solid #6a4bc4;background:#fff;color:#6a4bc4;cursor:pointer;margin:16px 6px 0 0}
+button.main{background:#6a4bc4;color:#fff}button:disabled{opacity:.45;cursor:default}
+#status{margin:14px 0 0;min-height:21px;color:#523799}#status.bad{color:#b3261e}
+canvas{max-width:100%;height:auto}#empty{color:#6b6782}[hidden]{display:none}
+</style></head><body>
+<header><h1>Alanine Scan</h1></header>
+<main><section class="form">
+<label for="seq">Sequence</label><input type="text" id="seq" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>One-letter codes, e.g. VQAAQAGDTKPIEV</small>
+<label for="name">Peptide name</label><input type="text" id="name" autocomplete="off" spellcheck="false"><small>Figure title and file name</small>
+<label for="skip">Don't swap</label><input type="text" id="skip" value="G, I" autocomplete="off" spellcheck="false"><small>Leave empty to scan every residue</small>
+<label for="wt">Original row label</label><input type="text" id="wt" value="WT" autocomplete="off" spellcheck="false"><small>WT or Native</small>
+<label class="check"><input type="checkbox" id="labels" checked> Show row labels (WT, D8A ...)</label>
+<button class="main" id="tif" disabled>Save TIFF</button><button id="png" disabled>Save PNG</button><button id="new">New sequence</button>
+<p id="status" role="status"></p>
+</section><section class="fig"><span id="empty">Your figure appears here as you type</span><canvas id="view" hidden></canvas></section></main>
+<script>
+"use strict";
+const DPI=600,CATS=[["polar","NCQSTY","#9467bd"],["non-polar","AVLIMFPGW","#ff7f0e"],["anionic","DE","#d62728"],["cationic","RHK","#2ca02c"]];
+const $=id=>document.getElementById(id),color=aa=>(CATS.find(c=>c[1].includes(aa.toUpperCase()))||[])[2];
+const FONT='"DejaVu Sans",Verdana,Helvetica,Arial,sans-serif',CELL=55;   // sizes are in points (72 per inch)
+function scan(raw,skipText,wt){
+  const seq=raw.replace(/\s+/g,"").toUpperCase();
+  for(const a of seq)if(!color(a))throw new Error("Unknown amino acid letter: "+a);
+  const skip=new Set([..."A",...skipText.toUpperCase().replace(/[^A-Z]/g,"")]),rows=[[seq,wt]];
+  [...seq].forEach((a,i)=>{if(!skip.has(a))rows.push([seq.slice(0,i)+"a"+seq.slice(i+1),a+(i+1)+"A"])});
+  return rows;
+}
+const ruler=document.createElement("canvas").getContext("2d");
+function layout(rows,title,labels){
+  const width=(t,f)=>{ruler.font=f;return ruler.measureText(t).width};
+  const lab=labels?Math.max(...rows.map(r=>width(r[1],`bold 14px ${FONT}`)))+12:0,n=rows[0][0].length;
+  const top=title?44:0,leg=38+Math.max(...CATS.map(c=>width(c[0],`12px ${FONT}`)));
+  const tw=title?width(title,`bold 24px ${FONT}`):0,grid=n*CELL,pad=8;
+  const left=Math.max(pad+lab,pad+(tw-grid)/2),right=Math.max(16+leg,(tw-grid)/2);
+  return{w:left+grid+right+pad,h:pad*2+top+Math.max(rows.length*CELL,CATS.length*20),left,top:pad+top,grid,rows,title,labels};
+}
+function draw(c,L){
+  c.fillStyle="#fff";c.fillRect(0,0,L.w,L.h);c.textBaseline="middle";
+  if(L.title){c.font=`bold 24px ${FONT}`;c.textAlign="center";c.fillStyle="green";c.fillText(L.title,L.left+L.grid/2,24)}
+  L.rows.forEach(([seq,label],r)=>{const y=L.top+(r+.5)*CELL;
+    [...seq].forEach((a,i)=>{const x=L.left+(i+.5)*CELL;c.beginPath();c.arc(x,y,CELL*.45,0,7);c.fillStyle=color(a);c.fill();
+      c.font=`bold 18px ${FONT}`;c.textAlign="center";c.fillStyle=a==="a"?"#000":"#fff";c.fillText(a.toUpperCase(),x,y+1)});
+    if(L.labels){c.font=`bold 14px ${FONT}`;c.textAlign="right";c.fillStyle="#000";c.fillText(label,L.left-8,y+1)}});
+  const x=L.left+L.grid+16,y0=(L.top+L.h-8)/2-CATS.length*10;
+  CATS.forEach(([n,,col],i)=>{const y=y0+i*20+10;c.fillStyle=col;c.fillRect(x,y-4,24,8);c.font=`12px ${FONT}`;c.textAlign="left";c.fillStyle="#000";c.fillText(n,x+32,y+1)});
+}
+let current=null;
+function status(t,bad){$("status").textContent=t;$("status").className=bad?"bad":""}
+function refresh(){
+  current=null;let msg="",bad=false;
+  try{if($("seq").value.trim()){const rows=scan($("seq").value,$("skip").value,$("wt").value.trim());
+    current=layout(rows,$("name").value.trim(),$("labels").checked);
+    const v=$("view"),s=Math.min(2,4000/current.w,4000/current.h);v.width=current.w*s;v.height=current.h*s;v.style.width=current.w+"px";
+    const c=v.getContext("2d");c.scale(s,s);draw(c,current);msg=rows.length-1+" alanine variants"}}
+  catch(e){msg=e.message;bad=true}
+  $("view").hidden=!current;$("empty").hidden=!!current;$("tif").disabled=$("png").disabled=!current;status(msg,bad);
+}
+// Draws at 600 dpi in strips, so long peptides don't hit the browser's image size limit.
+async function pixels(L,filterByte){
+  const s=DPI/72,W=Math.round(L.w*s),H=Math.round(L.h*s),z=new CompressionStream("deflate"),out=new Response(z.readable).arrayBuffer(),wr=z.writable.getWriter();
+  const cv=document.createElement("canvas"),step=256;cv.width=W;cv.height=step;const c=cv.getContext("2d",{willReadFrequently:true}),f=filterByte?1:0;
+  for(let y=0;y<H;y+=step){const h=Math.min(step,H-y);c.setTransform(s,0,0,s,0,-y);draw(c,L);
+    const d=c.getImageData(0,0,W,h).data,b=new Uint8Array(h*(W*3+f));let o=0,p=0;
+    for(let r=0;r<h;r++){o+=f;for(let x=0;x<W;x++,p+=4){b[o++]=d[p];b[o++]=d[p+1];b[o++]=d[p+2]}}
+    await wr.write(b)}
+  await wr.close();return{W,H,data:new Uint8Array(await out)};
+}
+async function tiff(L){
+  const{W,H,data}=await pixels(L,false),N=12,ifd=8,ex=ifd+2+N*12+4,start=ex+22,h=new DataView(new ArrayBuffer(start));
+  h.setUint16(0,0x4949);h.setUint16(2,42,true);h.setUint32(4,ifd,true);h.setUint16(ifd,N,true);
+  [[256,4,1,W],[257,4,1,H],[258,3,3,ex],[259,3,1,8],[262,3,1,2],[273,4,1,start],[277,3,1,3],[278,4,1,H],[279,4,1,data.length],[282,5,1,ex+6],[283,5,1,ex+14],[296,3,1,2]]
+  .forEach(([t,ty,n,v],i)=>{const o=ifd+2+i*12;h.setUint16(o,t,true);h.setUint16(o+2,ty,true);h.setUint32(o+4,n,true);ty===3&&n===1?h.setUint16(o+8,v,true):h.setUint32(o+8,v,true)});
+  [8,8,8].forEach((v,i)=>h.setUint16(ex+i*2,v,true));[DPI,1,DPI,1].forEach((v,i)=>h.setUint32(ex+6+i*4,v,true));
+  return new Blob([h.buffer,data],{type:"image/tiff"});
+}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0});
+function chunk(type,d){const b=new Uint8Array(d.length+12),v=new DataView(b.buffer);v.setUint32(0,d.length);for(let i=0;i<4;i++)b[4+i]=type.charCodeAt(i);b.set(d,8);
+  let c=~0;for(let i=4;i<b.length-4;i++)c=CRC[(c^b[i])&255]^c>>>8;v.setUint32(b.length-4,~c>>>0);return b}
+async function png(L){
+  const{W,H,data}=await pixels(L,true),a=new DataView(new ArrayBuffer(13)),p=new DataView(new ArrayBuffer(9)),m=Math.round(DPI/.0254);
+  a.setUint32(0,W);a.setUint32(4,H);a.setUint8(8,8);a.setUint8(9,2);p.setUint32(0,m);p.setUint32(4,m);p.setUint8(8,1);
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",new Uint8Array(a.buffer)),chunk("pHYs",new Uint8Array(p.buffer)),chunk("IDAT",data),chunk("IEND",new Uint8Array(0))],{type:"image/png"});
+}
+async function save(make,ext){
+  const L=current;if(!L)return;status("Saving...");$("tif").disabled=$("png").disabled=true;
+  try{await new Promise(r=>setTimeout(r,30));const a=document.createElement("a");a.href=URL.createObjectURL(await make(L));
+    a.download=(L.title?L.title.replace(/[\\/:*?"<>|]/g,"_")+"_":"")+"ala_scan."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);status(`Saved at ${DPI} dpi in your Downloads folder`)}
+  catch(e){status("Could not save: "+e.message,true)}
+  $("tif").disabled=$("png").disabled=!current;
+}
+["seq","name","skip","wt","labels"].forEach(id=>$(id).addEventListener("input",refresh));
+$("seq").addEventListener("keydown",e=>{if(e.key==="Enter")$("name").focus()});
+$("tif").onclick=()=>save(tiff,"tif");$("png").onclick=()=>save(png,"png");
+$("new").onclick=()=>{$("seq").value=$("name").value="";refresh();$("seq").focus()};
+$("seq").focus();
+</script></body></html>
