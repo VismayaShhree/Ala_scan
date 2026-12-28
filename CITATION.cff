@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Ala_scan: alanine-scan figures and physicochemical descriptors for antimicrobial peptides"
+type: software
+authors:
+  - family-names: Lokesh
+    given-names: Dhanashree
+    orcid: "https://orcid.org/0000-0001-6976-6109"
+    affiliation: "The Ohio State University"
+license: MIT
+repository-code: "https://github.com/VismayaShhree/Ala_scan"
+url: "https://vismayashhree.github.io/Ala_scan/ala_scan.html"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23483270
+    description: "Concept DOI for all versions"
+keywords:
+  - antimicrobial peptides
+  - alanine scanning
+  - structure-activity relationship
+  - physicochemical descriptors

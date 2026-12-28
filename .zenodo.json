@@ -1,0 +1,21 @@
+{
+  "title": "Ala_scan: alanine-scan figures and physicochemical descriptors for antimicrobial peptides",
+  "description": "Tools for alanine-scanning analysis of antimicrobial peptides. Draws publication-ready alanine-scan figures from a peptide sequence, in a browser or a Jupyter notebook, and calculates physicochemical descriptors (net charge, isoelectric point, GRAVY, hydrophobic moment, Boman index, aliphatic index and Chou-Fasman secondary-structure fractions) for a parent peptide and its alanine analogues, with Spearman correlations against measured activity.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Lokesh, Dhanashree",
+      "orcid": "0000-0001-6976-6109",
+      "affiliation": "The Ohio State University"
+    }
+  ],
+  "keywords": [
+    "antimicrobial peptides",
+    "alanine scanning",
+    "structure-activity relationship",
+    "physicochemical descriptors",
+    "peptide analysis"
+  ]
+}
